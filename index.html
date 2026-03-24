@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le.safaiya - Discord + Roblox shop</title>
+  <style>
+    :root { --bg: #0a0a0a; --accent: #ffffff; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0a0a0a, #1a1a1a, #0f0f0f);
+      color: #f0f0f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 粒子背景 */
+    #particles {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.6;
+    }
+
+    /* Hero */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.08), transparent 70%);
+      animation: pulse 18s infinite ease-in-out;
+      z-index: -1;
+    }
+    .intro-text h1 {
+      font-size: 5.2rem;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+      background: linear-gradient(90deg, #ffffff, #e0e0e0, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: floatUp 2.2s ease-out forwards;
+      opacity: 0;
+    }
+    .intro-text p {
+      font-size: 1.5rem;
+      margin: 12px 0 40px 0;
+      opacity: 0.85;
+      animation: floatUp 2.2s ease-out 0.4s forwards;
+      opacity: 0;
+    }
+    @keyframes floatUp { from { transform: translateY(80px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes pulse { 0%,100% { opacity: 0.5; } 50% { opacity: 0.9; } }
+
+    /* 管理者表示 */
+    .staff {
+      display: flex;
+      gap: 60px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 30px;
+      z-index: 2;
+    }
+    .staff-member {
+      text-align: center;
+      animation: floatUp 2s ease-out 0.8s forwards;
+      opacity: 0;
+    }
+    .staff-member img {
+      width: 90px; height: 90px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.3);
+      object-fit: cover;
+      transition: all 0.4s;
+    }
+    .staff-member img:hover { transform: scale(1.08); border-color: #ffffff; }
+    .staff-member p { margin-top: 12px; font-size: 1.05rem; font-weight: 600; }
+    .staff-member small { display: block; opacity: 0.6; font-size: 0.9rem; }
+
+    /* スクロールダウン */
+    .scroll-down {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 28px;
+      color: rgba(255,255,255,0.6);
+      animation: bounce 2s infinite;
+      cursor: pointer;
+      z-index: 10;
+    }
+    @keyframes bounce {
+      0%, 20% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(15px); }
+      80%, 100% { transform: translateX(-50%) translateY(0); }
+    }
+
+    /* ナビゲーション（そのまま） */
+    .nav-minimal { position: fixed; left: 0; right: 0; top: 0; z-index: 50; padding: 16px 0; }
+    .surface-shell {
+      max-width: 1200px; margin: 0 auto; padding: 0 20px;
+      background: rgba(10,10,10,0.75); backdrop-filter: blur(20px);
+      border-radius: 22px; border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+    .nav-inner { display: flex; align-items: center; height: 56px; }
+    .logo { color: white; text-decoration: none; }
+    .nav-brand { font-size: 1.15rem; font-weight: 700; }
+    .nav-links { display: none; flex: 1; justify-content: center; gap: 6px; margin-left: -40px; }
+    @media (min-width: 768px) { .nav-links { display: flex; } }
+    .nav-link { padding: 10px 22px; border-radius: 12px; font-size: 0.98rem; font-weight: 500; color: rgba(255,255,255,0.85); text-decoration: none; transition: all 0.3s; }
+    .nav-link:hover { color: white; background: rgba(255,255,255,0.12); }
+
+    .nav-right { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .nav-icon-link { display: none; padding: 10px; border-radius: 12px; color: rgba(255,255,255,0.85); transition: all 0.3s; }
+    .nav-icon-link:hover { color: #ffffff; background: rgba(255,255,255,0.15); }
+    @media (min-width: 768px) { .nav-icon-link { display: inline-flex; } }
+
+    .hamburger { display: none; background: none; border: none; color: white; font-size: 28px; cursor: pointer; padding: 8px; margin-left: 8px; }
+    @media (max-width: 767px) { .hamburger { display: block; } }
+
+    .mobile-menu {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+      background: rgba(10,10,10,0.98); backdrop-filter: blur(12px);
+      transform: translateY(-100%); transition: transform 0.45s cubic-bezier(0.32,0.72,0,1);
+      z-index: 55; padding-top: 100px; display: none; flex-direction: column; align-items: center; gap: 24px;
+    }
+    .mobile-menu.active { transform: translateY(0); display: flex; }
+    .mobile-link { font-size: 1.45rem; color: #f0f0f0; text-decoration: none; padding: 14px 50px; border-radius: 16px; transition: 0.3s; }
+    .mobile-link:hover { background: rgba(255,255,255,0.12); }
+
+    /* ショップ */
+    .main-content { padding-top: 100px; max-width: 1200px; margin: 0 auto; padding: 40px 20px 120px; position: relative; z-index: 2; }
+    .section-title {
+      text-align: center; font-size: 2.9rem; margin-bottom: 3.5rem;
+      background: linear-gradient(90deg, #ffffff, #b3b3b3);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .category { margin-bottom: 70px; }
+    .category h2 {
+      font-size: 1.85rem; margin-bottom: 28px; padding-left: 12px;
+      border-left: 4px solid #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .free-link {
+      font-size: 0.95rem;
+      color: #a1a1aa;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s;
+    }
+    .free-link:hover {
+      color: #ffffff;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.4s;
+    }
+    .glass-card:hover { transform: translateY(-15px); box-shadow: 0 25px 50px -12px rgba(255,255,255,0.25); }
+    .glass-card img { width: 100%; height: 210px; object-fit: cover; }
+    .card-body { padding: 1.6rem; }
+    .price { font-size: 1.85rem; font-weight: 700; color: #a1a1aa; margin: 12px 0; }
+    .buy-btn {
+      width: 100%; background: linear-gradient(to right, #1f1f1f, #3a3a3c);
+      color: white; border: 1px solid rgba(255,255,255,0.3);
+      padding: 15px; border-radius: 14px; font-size: 1.05rem; font-weight: 600;
+      cursor: pointer; transition: 0.3s;
+    }
+    .buy-btn:hover { background: linear-gradient(to right, #2a2a2a, #4a4a4e); border-color: white; }
+  </style>
+</head>
+<body>
+
+  <!-- 粒子背景 -->
+  <canvas id="particles"></canvas>
+
+  <!-- ナビゲーション -->
+  <nav class="nav-minimal">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="surface-shell">
+        <div class="nav-inner">
+          <a href="#" class="logo"><span class="nav-brand">Le.safaiya</span></a>
+          <div class="nav-links">
+            <a href="#" class="nav-link">Home</a>
+            <a href="#" class="nav-link">Support</a>
+            <a href="#" class="nav-link">API</a>
+          </div>
+          <div class="nav-right">
+            <a href="/status" class="nav-icon-link" aria-label="現状">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            </a>
+            <a href="https://discord.gg/tvuPMeX4w7" target="_blank" class="nav-icon-link" aria-label="ディスコード">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+              </svg>
+            </a>
+            <button class="nav-icon-link" disabled style="opacity:0.5; cursor:not-allowed;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2"></path><path d="M12 20v2"></path>
+                <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+                <path d="M2 12h2"></path><path d="M20 12h2"></path>
+                <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+              </svg>
+            </button>
+            <button class="hamburger" id="hamburger">☰</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- モバイルメニュー -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#" class="mobile-link">ホーム</a>
+    <a href="#" class="mobile-link">サポート</a>
+    <a href="#" class="mobile-link">API</a>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="intro-text">
+      <h1>Le.safaiya</h1>
+      <p>Discordサーバー公式ショップ<br>限定アイテムを今すぐ手に入れよう</p>
+    </div>
+
+    <!-- 管理者表示 -->
+    <div class="staff">
+      <div class="staff-member">
+        <img src="https://cdn.discordapp.com/avatars/1429380669079027752/a_1502375ea115512ce7ae4e70a52bb340.gif?size=1024" alt="Owner">
+        <p>Owner</p>
+        <small>Owner</small>
+      </div>
+      <div class="staff-member">
+        <img src="https://cdn.discordapp.com/avatars/1381081004168450220/4ac38492594a32f008785b92210e23bc.png?size=1024" alt="Admin">
+        <p>Admin</p>
+        <small>Admin</small>
+      </div>
+    </div>
+
+    <!-- スクロールダウン -->
+    <div class="scroll-down" id="scrollDown">↓</div>
+  </section>
+
+  <!-- ショップ -->
+  <div class="main-content">
+
+    <!-- Roll欄 - 6個 -->
+    <div class="category">
+      <h2>Roll</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.8rem;">
+        <div class="glass-card"><div class="card-body"><h3>VIP roll</h3><p style="opacity:0.75;margin:10px 0;">優先 Shop 仕入れ報告</p><div class="price">500円</div><button class="buy-btn" onclick="buyItem('レジェンドロール',1500)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>sab Admin</h3><p style="opacity:0.75;margin:10px 0;">非管理人権限</p><div class="price">900 円</div><button class="buy-btn" onclick="buyItem('プレミアムロール',900)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>限定 event roll</h3><p style="opacity:0.75;margin:10px 0;">期間限定 roll</p><div class="price">700 円</div><button class="buy-btn" onclick="buyItem('限定イベントロール',700)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Adomin roll</h3><p style="opacity:0.75;margin:10px 0;">server icon bot 追加 その多機能(13)...</p><div class="price">2,200 円</div><button class="buy-btn" onclick="buyItem('カラー全ロールセット',2200)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>To roll</h3><p style="opacity:0.75;margin:10px 0;">user BAN time out kick 権限</p><div class="price">1,200 円</div><button class="buy-btn" onclick="buyItem('VIPロール',1200)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>staff roll</h3><p style="opacity:0.75;margin:10px 0;">Shop 商品仕入れを行います。共同作業</p><div class="price">3,800 円</div><button class="buy-btn" onclick="buyItem('スタッフロール',3800)">購入する</button></div></div>
+      </div>
+    </div>
+
+    <!-- Roblox Script欄 - 8個 + 無料リンク -->
+    <div class="category">
+      <h2>Roblox Script 
+        <a href="https://scriptblox.com" target="_blank" class="free-link">
+          無料を使いたい？ <span style="font-size:1.1rem;">↗</span>
+        </a>
+      </h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.8rem;">
+        <div class="glass-card"><div class="card-body"><h3>Brainrot script (45)</h3><p style="opacity:0.75;margin:10px 0;">強いscriptの場合 3,000 円</p><div class="price">1,500 円 + 3,000 円</div><button class="buy-btn" onclick="buyItem('Advanced Farm Script',2800)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>99 Nights in the Forest (5)</h3><p style="opacity:0.75;margin:10px 0;">God Modes + AFK</p><div class="price">700 円</div><button class="buy-btn" onclick="buyItem('GUI Executor Pack',1900)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>DOORS Script (2)</h3><p style="opacity:0.75;margin:10px 0;">Auto farm + coin speed</p><div class="price">500 円</div><button class="buy-btn" onclick="buyItem('Infinite Money Script',2300)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Blox Fruits script (4)</h3><p style="opacity:0.75;margin:10px 0;">silent aim + auto aim</p><div class="price">500 円</div><button class="buy-btn" onclick="buyItem('Auto Clicker + Farm',1500)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Arsenal script (2)</h3><p style="opacity:0.75;margin:10px 0;">auto farm + aim bot</p><div class="price">700 円</div><button class="buy-btn" onclick="buyItem('Anti-Cheat Bypass',3200)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>fish script (4)</h3><p style="opacity:0.75;margin:10px 0;">auto clik + farm</p><div class="price">700 円</div><button class="buy-btn" onclick="buyItem('Teleport Script Pack',1700)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>rival script (6)</h3><p style="opacity:0.75;margin:10px 0;">silent aim + aim bot</p><div class="price">2,100 円</div><button class="buy-btn" onclick="buyItem('God Mode Script',2100)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>universal Script (23)</h3><p style="opacity:0.75;margin:10px 0;">自動クエスト進行</p><div class="price">300 円</div><button class="buy-btn" onclick="buyItem('Auto Quest Script',1600)">購入する</button></div></div>
+      </div>
+    </div>
+
+    <!-- Discord Nuke & Spam 代行欄 - 2個 -->
+    <div class="category">
+      <h2>Discord Nuke & Spam 代行</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.8rem;">
+        <div class="glass-card"><div class="card-body"><h3>Nuke代行</h3><p style="opacity:0.75;margin:10px 0;">channel All delete + spam (3k)</p><div class="price">1,000 円</div><button class="buy-btn" onclick="buyItem('完全Nuke代行',8000)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Mass DM Spam代行</h3><p style="opacity:0.75;margin:10px 0;">Group spam + App soam</p><div class="price">700 円</div><button class="buy-btn" onclick="buyItem('Mass DM Spam代行',4500)">購入する</button></div></div>
+      </div>
+    </div>
+
+    <!-- Bot Source Code欄 - 12個 -->
+    <div class="category">
+      <h2>Bot + site Source Code 最大値値引き(300円まで)</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.8rem;">
+        <div class="glass-card"><div class="card-body"><h3>Nuke Bot</h3><p style="opacity:0.75;margin:10px 0;">チャンネル・ロール全削除</p><div class="price">1,500 円</div><button class="buy-btn" onclick="buyItem('Nuke Bot 完全版',3500)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Mention Spam Bot</h3><p style="opacity:0.75;margin:10px 0;">高速メンション連打</p><div class="price">900 円</div><button class="buy-btn" onclick="buyItem('Mass Mention Spam Bot',2400)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>IP Glover site webhook</h3><p style="opacity:0.75;margin:10px 0;">IP を抜いてwebhookに送ります。</p><div class="price">2,200 円</div><button class="buy-btn" onclick="buyItem('Token Grabber Bot',4200)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Selfbot Raid Tool</h3><p style="opacity:0.75;margin:10px 0;">セルフボット用レイドツール</p><div class="price">2,800 円</div><button class="buy-btn" onclick="buyItem('Selfbot Raid Tool',2800)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>多機能 Moderation Bot</h3><p style="opacity:0.75;margin:10px 0;">モデレーション完全版</p><div class="price">2,900 円</div><button class="buy-btn" onclick="buyItem('多機能 Moderation Bot',1900)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Music Bot + Queue</h3><p style="opacity:0.75;margin:10px 0;">音楽再生 + キュー機能</p><div class="price">1,600 円</div><button class="buy-btn" onclick="buyItem('Music Bot + Queue',1600)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Giveaway Bot</h3><p style="opacity:0.75;margin:10px 0;">抽選機能付き</p><div class="price">1,300 円</div><button class="buy-btn" onclick="buyItem('Giveaway Bot',1300)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Welcome + Leave Bot</h3><p style="opacity:0.75;margin:10px 0;">入退室メッセージ自動化</p><div class="price">1,100 円</div><button class="buy-btn" onclick="buyItem('Welcome + Leave Bot',1100)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>NSFW Image Bot</h3><p style="opacity:0.75;margin:10px 0;">自動NSFW画像投稿</p><div class="price">2,500 円</div><button class="buy-btn" onclick="buyItem('NSFW Image Bot',2500)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Reaction Role Bot</h3><p style="opacity:0.75;margin:10px 0;">リアクションロール自動付与</p><div class="price">1,400 円</div><button class="buy-btn" onclick="buyItem('Reaction Role Bot',1400)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Backup Bot</h3><p style="opacity:0.75;margin:10px 0;">サーバーバックアップ機能</p><div class="price">1,900 円</div><button class="buy-btn" onclick="buyItem('Backup Bot',2900)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>カスタム自由 Nuke bot 完成版</h3><p style="opacity:0.75;margin:10px 0;">完全カスタム用テンプレート</p><div class="price">3,000 円</div><button class="buy-btn" onclick="buyItem('Full Custom Bot Template',3000)">購入する</button></div></div>
+      </div>
+    </div>
+
+    <!-- Discord Server Boost欄 - 2個 -->
+    <div class="category">
+      <h2>Discord Server Boost</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.8rem;">
+        <div class="glass-card"><div class="card-body"><h3>Server Boost × level (1)(2)(3)</h3><p style="opacity:0.75;margin:10px 0;">レベルアップ 1 . 2 . 3 + 特典 </p><div class="price">(900)(2,200)(6,900) 円</div><button class="buy-btn" onclick="buyItem('Server Boost × 3',2200)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Server Boost × 24</h3><p style="opacity:0.75;margin:10px 0;">大規模ブースト</p><div class="price">16,000 円</div><button class="buy-btn" onclick="buyItem('Server Boost × 12',7500)">購入する</button></div></div>
+      </div>
+    </div>
+
+    <!-- Fake Nitro欄 - 3個 -->
+    <div class="category">
+      <h2>Fake Nitro</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.8rem;">
+        <div class="glass-card"><div class="card-body"><h3>Fake Nitro Basic (永久)</h3><p style="opacity:0.75;margin:10px 0;">偽Nitro表示</p><div class="price">3000 円</div><button class="buy-btn" onclick="buyItem('Fake Nitro Basic (1ヶ月)',800)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Fake Nitro Classic (永久)</h3><p style="opacity:0.75;margin:10px 0;">クラシック表示</p><div class="price">3,800 円</div><button class="buy-btn" onclick="buyItem('Fake Nitro Classic (3ヶ月)',1800)">購入する</button></div></div>
+        <div class="glass-card"><div class="card-body"><h3>Fake Nitro Anime (永久)</h3><p style="opacity:0.75;margin:10px 0;">背景アニメキャラ永久表示</p><div class="price">3,500 円</div><button class="buy-btn" onclick="buyItem('Fake Nitro Full (永久)',3500)">購入する</button></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 粒子エフェクト
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2.5 + 0.5;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 0.5 - 0.25;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+      }
+      draw() {
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      for (let i = 0; i < 180; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+
+    // その他のスクリプト
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const scrollDown = document.getElementById('scrollDown');
+
+    hamburger.addEventListener('click', () => {
+      mobileMenu.classList.toggle('active');
+      hamburger.textContent = mobileMenu.classList.contains('active') ? '✕' : '☰';
+    });
+
+    function buyItem(name, price) {
+      alert(`「${name}」 (${price}円) を購入希望の場合は、Discordサーバー内の #購入チケット またはショップ担当までご連絡ください！`);
+    }
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        scrollDown.style.opacity = '0';
+      } else {
+        scrollDown.style.opacity = '1';
+      }
+    });
+
+    scrollDown.addEventListener('click', () => {
+      window.scrollBy({ top: 700, behavior: 'smooth' });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!mobileMenu.contains(e.target) && e.target !== hamburger) {
+        mobileMenu.classList.remove('active');
+        hamburger.textContent = '☰';
+      }
+    });
+  </script>
+</body>
+</html>
